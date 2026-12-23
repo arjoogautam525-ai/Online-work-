@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jan Seva Kendra - Aavedan Form</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#f3f4f6;color:#111827;padding:16px}
+form{max-width:520px;margin:auto;background:#fff;padding:18px;border-radius:12px}
+h1{font-size:1.3rem;color:#1a56db}
+input,select,textarea,button{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #d1d5db;border-radius:8px;font-size:1rem}
+button{background:#1a56db;color:#fff;border:0;font-weight:600}
+</style>
+</head>
+<body>
+<form action="https://formsubmit.co/surajk971152@gmail.com" method="POST" enctype="multipart/form-data">
+<h1>Jan Seva Kendra (CSC) Aavedan Form</h1>
+<input type="hidden" name="_subject" value="Naya aavedan - CSC form">
+<input type="hidden" name="_template" value="table">
+<label>Naam<input name="Naam" required></label>
+<label>Mobile number<input name="Mobile" type="tel" pattern="[6-9][0-9]{9}" maxlength="10" title="10 ank ka mobile number" required></label>
+<label>Poora pata aur PIN code<textarea name="Pata" rows="3" required></textarea></label>
+<label>Kaunsa kaam karana hai
+<select name="Kaam" required>
+<option value="">-- Chunein --</option>
+<option>Aay / Jaati / Niwas praman patra</option>
+<option>Janm / Mrityu praman patra</option>
+<option>Aadhaar se juda kaam</option>
+<option>PAN card</option>
+<option>Voter ID</option>
+<option>Ayushman card</option>
+<option>Ration card</option>
+<option>Khatauni nakal</option>
+<option>PM-Kisan / Kisan registration</option>
+<option>Pension</option>
+<option>Scholarship</option>
+<option>e-Shram card</option>
+<option>Sarkari naukri form</option>
+<option>Bijli bill</option>
+<option>Driving license / Gaadi ka kaam</option>
+<option>CSC ka anya kaam</option>
+</select></label>
+<label>Kaam ki details<textarea name="Details" rows="3" placeholder="Kya karana hai likhein. OTP, PIN ya password na likhein."></textarea></label>
+<label>Aapki photo (raseed par lagegi)<input type="file" id="ph" name="photo" accept="image/*"></label>
+<div id="docs"></div>
+<label><input type="checkbox" required style="width:auto"> Main apni jaankari aur documents is kaam ke liye FormSubmit ke zariye bhejne ki sahmati deta/deti hoon.</label>
+<p id="err" style="color:#b91c1c"></p>
+<input type="hidden" name="Aavedan ID">
+<input type="hidden" name="Din Tarikh">
+<input type="hidden" name="_next">
+<button type="submit">Form bhejein</button>
+</form>
+<form id="rc" onsubmit="return false" hidden>
+<h1>Form jama ho gaya</h1>
+<div id="rt" style="white-space:pre-wrap;line-height:1.7"></div>
+<button type="button" id="dl">Receipt download karein</button>
+<a href="?">Naya form bharein</a>
+</form>
+<script>
+const A="Aadhaar card",F="Passport photo",B="Bank passbook",P="Address proof";
+const D=[[A,F,P,"Self-declaration / aay ya jaati ka saboot"],["Hospital ya shamshan ka record",A,P],[A,P],[A,F,"Signature"],[A,F,P,"Umar ka proof"],[A,"Ration card"],["Parivar ka Aadhaar",F,B,"Aay praman"],["Khata/gata number ki parchi"],[A,B,"Khatauni"],[A,F,B,"Aay / umar / divyang / mrityu praman"],[A,F,B,"Marksheet","Fees receipt","Aay aur jaati praman"],[A,B],[A,F,"Signature","Marksheet"],["Purana bijli bill"],[A,F,"Signature",P,"RC / insurance (gaadi ke liye)"],["Kaam se juda document"]];
+const sel=document.querySelector("select"),box=document.getElementById("docs");
+function show(){
+  const list=D[sel.selectedIndex-1]||[];
+  box.innerHTML=list.length?"<p><b>Zaroori documents</b> (photo ya PDF, sab milakar 10 MB se kam). Jo aapke paas hai use tick karke upload karein.</p>"+list.map((n,i)=>`<label><input type="checkbox" name="Hai: ${n}" value="Haan" style="width:auto"> ${n}</label><input type="file" name="doc${i+1}" accept="image/*,.pdf">`).join(""):"";
+}
+sel.addEventListener("change",show);show();
+document.querySelector("form").addEventListener("submit",e=>{
+  const n=[...document.querySelectorAll("input[type=file]")].reduce((t,i)=>t+(i.files[0]?.size||0),0);
+  const big=n>10*1024*1024;
+  document.getElementById("err").textContent=big?"Files 10 MB se zyada hain. Chhoti photo dalein.":"";
+  if(big)e.preventDefault();
+});
+</script>
+<script>
+const main=document.querySelector("form");
+document.getElementById("ph").addEventListener("change",e=>{
+  try{localStorage.removeItem("photo");}catch(x){}
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement("canvas"),k=Math.min(1,300/img.width,360/img.height);
+    c.width=img.width*k;c.height=img.height*k;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    try{localStorage.setItem("photo",c.toDataURL("image/jpeg",.8));}catch(x){}
+    URL.revokeObjectURL(img.src);
+  };
+  img.src=URL.createObjectURL(file);
+});
+main.addEventListener("submit",e=>{
+  if(e.defaultPrevented)return;
+  if(!document.getElementById("ph").files.length){try{localStorage.removeItem("photo");}catch(x){}}
+  const d=new Date(),f=main.elements;
+  const id="JSK-"+d.toISOString().slice(2,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
+  const when=d.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"});
+  f["Aavedan ID"].value=id;f["Din Tarikh"].value=when;
+  f["_next"].value=location.origin+location.pathname+"?done=1";
+  try{localStorage.setItem("receipt",JSON.stringify(["Aavedan ID: "+id,"Din / Tarikh: "+when,"Naam: "+f.Naam.value,"Mobile: "+f.Mobile.value,"Kaam: "+f.Kaam.value]));}catch(x){}
+});
+if(location.search==="?done=1"){
+  let r=null;try{r=JSON.parse(localStorage.getItem("receipt"));}catch(x){}
+  main.hidden=true;document.getElementById("rc").hidden=false;
+  document.getElementById("rt").textContent=r?r.join("\n"):"Receipt is phone par nahi mili. Humse sampark karein.";
+  const b=document.getElementById("dl");b.hidden=!r;
+  b.onclick=async()=>{
+    const c=document.createElement("canvas"),x=c.getContext("2d");c.width=800;c.height=620;
+    const T=(t,X,Y,font,col,al,w)=>{x.font=font+" sans-serif";x.fillStyle=col;x.textAlign=al||"left";x.fillText(t,X,Y,w);};
+    const R=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(X,Y,W,H);};
+    R(0,0,800,620,"#1a56db");R(10,10,780,600,"#f59e0b");R(14,14,772,592,"#fff");
+    R(14,14,772,110,"#1e429f");
+    T("Jan Seva Kendra (CSC)",400,66,"bold 36px","#fff","center");
+    T("Aavedan Raseed",400,102,"22px","#fde68a","center");
+    let p=null;try{p=localStorage.getItem("photo");}catch(y){}
+    r.forEach((t,i)=>{
+      const Y=150+i*68,n=t.indexOf(": "),w=p?540:720;
+      R(40,Y,w,58,i%2?"#fff":"#eff6ff");
+      T(t.slice(0,n),54,Y+22,"16px","#4b5563");
+      T(t.slice(n+2),54,Y+47,"bold 22px","#111827","left",w-28);
+    });
+    if(p){const im=new Image();im.src=p;try{await im.decode();const k=Math.min(154/im.width,194/im.height),W=im.width*k,H=im.height*k;R(598,150,164,204,"#1a56db");R(601,153,158,198,"#fff");x.drawImage(im,680-W/2,252-H/2,W,H);}catch(y){}}
+    R(40,520,720,2,"#f59e0b");
+    T("Dhanyavaad! Kaam ki jankari ke liye Aavedan ID sambhal kar rakhein.",400,555,"bold 18px","#1e429f","center");
+    T("Yeh aavedan ki pavti hai, sarkari praman patra nahi.",400,585,"16px","#4b5563","center");
+    const a=document.createElement("a");a.download="receipt.png";a.href=c.toDataURL("image/png");a.click();
+  };
+}
+</script>
+</body>
+</html>
