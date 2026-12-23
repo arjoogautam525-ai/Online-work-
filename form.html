@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jan Seva Kendra - Aavedan Form</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#f3f4f6;color:#111827;padding:16px}
+form{max-width:520px;margin:auto;background:#fff;padding:18px;border-radius:12px}
+h1{font-size:1.3rem;color:#1a56db}
+input,select,textarea,button{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #d1d5db;border-radius:8px;font-size:1rem}
+button{background:#1a56db;color:#fff;border:0;font-weight:600}
+</style>
+</head>
+<body>
+<form action="https://formsubmit.co/surajk971152@gmail.com" method="POST" enctype="multipart/form-data">
+<h1>Jan Seva Kendra (CSC) Aavedan Form</h1>
+<input type="hidden" name="_subject" value="Naya aavedan - CSC form">
+<input type="hidden" name="_template" value="table">
+<label>Naam<input name="Naam" required></label>
+<label>Mobile number<input name="Mobile" type="tel" pattern="[6-9][0-9]{9}" maxlength="10" title="10 ank ka mobile number" required></label>
+<label>Poora pata aur PIN code<textarea name="Pata" rows="3" required></textarea></label>
+<label>Kaunsa kaam karana hai
+<select name="Kaam" required>
+<option value="">-- Chunein --</option>
+<option>Aay / Jaati / Niwas praman patra</option>
+<option>Janm / Mrityu praman patra</option>
+<option>Aadhaar se juda kaam</option>
+<option>PAN card</option>
+<option>Voter ID</option>
+<option>Ayushman card</option>
+<option>Ration card</option>
+<option>Khatauni nakal</option>
+<option>PM-Kisan / Kisan registration</option>
+<option>Pension</option>
+<option>Scholarship</option>
+<option>e-Shram card</option>
+<option>Sarkari naukri form</option>
+<option>Bijli bill</option>
+<option>Driving license / Gaadi ka kaam</option>
+<option>CSC ka anya kaam</option>
+</select></label>
+<label>Kaam ki details<textarea name="Details" rows="3" placeholder="Kya karana hai likhein. OTP, PIN ya password na likhein."></textarea></label>
+<div id="docs"></div>
+<label><input type="checkbox" required style="width:auto"> Main apni jaankari aur documents is kaam ke liye FormSubmit ke zariye bhejne ki sahmati deta/deti hoon.</label>
+<p id="err" style="color:#b91c1c"></p>
+<button type="submit">Form bhejein</button>
+</form>
+<script>
+const A="Aadhaar card",F="Passport photo",B="Bank passbook",P="Address proof";
+const D=[[A,F,P,"Self-declaration / aay ya jaati ka saboot"],["Hospital ya shamshan ka record",A,P],[A,P],[A,F,"Signature"],[A,F,P,"Umar ka proof"],[A,"Ration card"],["Parivar ka Aadhaar",F,B,"Aay praman"],["Khata/gata number ki parchi"],[A,B,"Khatauni"],[A,F,B,"Aay / umar / divyang / mrityu praman"],[A,F,B,"Marksheet","Fees receipt","Aay aur jaati praman"],[A,B],[A,F,"Signature","Marksheet"],["Purana bijli bill"],[A,F,"Signature",P,"RC / insurance (gaadi ke liye)"],["Kaam se juda document"]];
+const sel=document.querySelector("select"),box=document.getElementById("docs");
+function show(){
+  const list=D[sel.selectedIndex-1]||[];
+  box.innerHTML=list.length?"<p><b>Zaroori documents</b> (photo ya PDF, sab milakar 10 MB se kam). Jo aapke paas hai use tick karke upload karein.</p>"+list.map((n,i)=>`<label><input type="checkbox" name="Hai: ${n}" value="Haan" style="width:auto"> ${n}</label><input type="file" name="doc${i+1}" accept="image/*,.pdf">`).join(""):"";
+}
+sel.addEventListener("change",show);show();
+document.querySelector("form").addEventListener("submit",e=>{
+  const n=[...box.querySelectorAll("input[type=file]")].reduce((t,i)=>t+(i.files[0]?.size||0),0);
+  const big=n>10*1024*1024;
+  document.getElementById("err").textContent=big?"Files 10 MB se zyada hain. Chhoti photo dalein.":"";
+  if(big)e.preventDefault();
+});
+</script>
+</body>
+</html>
